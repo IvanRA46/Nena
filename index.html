@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: #f5f5f5;
+            padding: 40px 20px;
+            line-height: 1.8;
+        }
+
+        .carta-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 60px 80px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            min-height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 40px;
+            font-size: 14px;
+        }
+
+        .lugar {
+            text-align: left;
+        }
+
+        .fecha {
+            text-align: right;
+        }
+
+        .contenido {
+            flex-grow: 1;
+            text-align: justify;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .contenido p {
+            margin-bottom: 20px;
+        }
+
+        .pie {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .firma {
+            text-align: left;
+        }
+
+        .firma-nombre {
+            margin-top: 5px;
+            font-weight: bold;
+        }
+
+        .firma-imagen {
+            max-width: 200px;
+            height: auto;
+            margin-bottom: 10px;
+        }
+
+        .logo {
+            text-align: right;
+        }
+
+        .logo img {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .galeria-container {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e6e6e6;
+        }
+
+        .galeria-titulo {
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+            color: #444;
+        }
+
+        .galeria-grid {
+            column-count: 3;
+            column-gap: 14px;
+        }
+
+        .galeria-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 10px;
+            cursor: pointer;
+            background-color: #f0f0f0;
+            margin-bottom: 14px;
+            break-inside: avoid;
+        }
+
+        .galeria-item img,
+        .galeria-item video {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .galeria-item:hover img,
+        .galeria-item:hover video {
+            transform: scale(1.05);
+        }
+
+        .galeria-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .galeria-item:hover .galeria-overlay {
+            opacity: 1;
+        }
+
+        .galeria-overlay-icon {
+            font-size: 32px;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            position: relative;
+            margin: auto;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-media {
+            max-width: 90vw;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+            transition: color 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: #ccc;
+        }
+
+        .modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            user-select: none;
+            padding: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .modal-nav:hover {
+            color: #ccc;
+        }
+
+        .modal-prev {
+            left: 10px;
+        }
+
+        .modal-next {
+            right: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .carta-container {
+                padding: 40px 30px;
+            }
+
+            .encabezado {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .fecha {
+                text-align: left;
+            }
+
+            .pie {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+
+            .logo {
+                text-align: left;
+            }
+
+            .galeria-grid {
+                column-count: 2;
+            }
+        }
+    </style>
+    <script>
+        let audioStarted = false;
+        
+        function startAudio() {
+            if (!audioStarted) {
+                const audio = document.getElementById('audioFondo');
+                audio.volume = 0.5;
+                audio.play();
+                audioStarted = true;
+            }
+        }
+        
+        document.addEventListener('click', startAudio);
+        document.addEventListener('keydown', startAudio);
+        document.addEventListener('touchstart', startAudio);
+
+        // Galería Modal
+        let currentIndex = 0;
+        const mediaFiles = [
+            {src: 'WhatsApp Image 2026-04-19 at 6.34.05 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.34.55 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.35.55 PM (1).jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.35.55 PM (2).jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.35.55 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.51 PM (1).jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.51 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.52 PM (1).jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.52 PM (2).jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.52 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Image 2026-04-19 at 6.42.56 PM.jpeg', type: 'image'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.32.43 PM.mp4', type: 'video'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.33.32 PM.mp4', type: 'video'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.34.05 PM.mp4', type: 'video'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.34.54 PM.mp4', type: 'video'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.43.16 PM.mp4', type: 'video'},
+            {src: 'WhatsApp Video 2026-04-19 at 6.43.21 PM - copia.mp4', type: 'video'}
+        ];
+
+        function openModal(index) {
+            currentIndex = index;
+            const modal = document.getElementById('mediaModal');
+            const modalMedia = document.getElementById('modalMedia');
+            const media = mediaFiles[currentIndex];
+            
+            if (media.type === 'image') {
+                modalMedia.innerHTML = `<img src="${media.src}" alt="Imagen" class="modal-media">`;
+            } else {
+                modalMedia.innerHTML = `<video controls class="modal-media"><source src="${media.src}" type="video/mp4"></video>`;
+            }
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('mediaModal');
+            modal.style.display = 'none';
+        }
+
+        function nextMedia() {
+            currentIndex = (currentIndex + 1) % mediaFiles.length;
+            const modalMedia = document.getElementById('modalMedia');
+            const media = mediaFiles[currentIndex];
+            
+            if (media.type === 'image') {
+                modalMedia.innerHTML = `<img src="${media.src}" alt="Imagen" class="modal-media">`;
+            } else {
+                modalMedia.innerHTML = `<video controls class="modal-media"><source src="${media.src}" type="video/mp4"></video>`;
+            }
+        }
+
+        function prevMedia() {
+            currentIndex = (currentIndex - 1 + mediaFiles.length) % mediaFiles.length;
+            const modalMedia = document.getElementById('modalMedia');
+            const media = mediaFiles[currentIndex];
+            
+            if (media.type === 'image') {
+                modalMedia.innerHTML = `<img src="${media.src}" alt="Imagen" class="modal-media">`;
+            } else {
+                modalMedia.innerHTML = `<video controls class="modal-media"><source src="${media.src}" type="video/mp4"></video>`;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('mediaModal');
+            const closeBtn = document.querySelector('.modal-close');
+            const prevBtn = document.querySelector('.modal-prev');
+            const nextBtn = document.querySelector('.modal-next');
+            
+            closeBtn.addEventListener('click', closeModal);
+            prevBtn.addEventListener('click', prevMedia);
+            nextBtn.addEventListener('click', nextMedia);
+            
+            window.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (modal.style.display === 'block') {
+                    if (e.key === 'ArrowRight') nextMedia();
+                    if (e.key === 'ArrowLeft') prevMedia();
+                    if (e.key === 'Escape') closeModal();
+                }
+            });
+        });
+    </script>
+</head>
+<body>
+    <audio id="audioFondo" loop>
+        <source src="At Your Best Frank Ocean(MP3_160K).mp3" type="audio/mpeg">
+    </audio>
+    <div class="carta-container">
+        <div class="encabezado">
+            <div class="lugar">
+                <b>Guadalajara, Jalisco</b>
+            </div>
+            <div class="fecha">
+                <b>Domingo 19 de Abril de 2026</b>
+            </div>
+        </div>
+
+        <div class="contenido">
+            <p>Cuando siento lo que siento, a veces me cuesta decírtelo.<br>
+            Quizá no siempre estás en el ánimo de aprender<br>
+            eso que crees ya saber.</p>
+            
+            <p>Hay momentos en los que descubro<br>
+            que ni siquiera entiendo lo que pienso,<br>
+            y cuando me falta la fuerza,<br>
+            termino siendo sólo un reflejo<br>
+            de todo lo que veo.</p>
+            
+            <p>Pero tú, en tu mejor momento, eres amor.<br>
+            Eres una fuerza que impulsa, que sostiene,<br>
+            que ilumina mi vida incluso cuando dudo.<br>
+            Y si alguna vez te preguntas por qué,<br>
+            por favor, dímelo…<br>
+            déjame decírtelo yo, amor.</p>
+            
+            <p>Cuando sientes lo que sientes,<br>
+            a veces me resulta difícil comprenderlo.<br>
+            Han pasado tantas cosas antes de nosotros,<br>
+            tantas historias que no viví contigo,<br>
+            pero que aún respiran en lo que somos.</p>
+            
+            <p>Y si alguna vez te sientes como yo,<br>
+            sabrás que la confusión abre la puerta a la duda.<br>
+            Porque hay momentos en los que no estoy a la altura<br>
+            de lo que digo…<br>
+            ni de lo que prometo ser.</p>
+            
+            <p>No quiero que jamás te arrepientas<br>
+            de haber elegido este camino conmigo.<br>
+            A veces, la victoria se disfraza de derrota,<br>
+            y sólo el tiempo sabe revelarlo.</p>
+            
+            <p>Ojalá la vida fuera más larga,<br>
+            como un interludio que nunca termina.<br>
+            Porque aún me quedan tantas canciones<br>
+            que quiero cantarte,<br>
+            y tantas palabras<br>
+            que aún no he aprendido a escribir.</p>
+            
+            <p>Creía que era fuerte,<br>
+            hasta que entendí todo lo que has cargado.</p>
+            
+            <p>Te debo paciencia… y gracia.<br>
+            Te debo flores, te debo tiempo viendo en esas películas que no me gustan.</p>
+            
+            <p>Y aun con todo esto,<br>
+            hay algo que no dejo de preguntarme…</p>
+            
+            <p>¿Cuándo podremos volver a vernos?</p>
+        </div>
+
+        <div class="galeria-container">
+            <div class="galeria-titulo">¿Cuándo volveremos a vernos?</div>
+            <div class="galeria-grid">
+                <div class="galeria-item" onclick="openModal(0)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.34.05 PM.jpeg" alt="Imagen 1">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(1)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.34.55 PM.jpeg" alt="Imagen 2">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(2)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.35.55 PM (1).jpeg" alt="Imagen 3">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(3)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.35.55 PM (2).jpeg" alt="Imagen 4">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(4)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.35.55 PM.jpeg" alt="Imagen 5">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(5)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.51 PM (1).jpeg" alt="Imagen 6">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(6)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.51 PM.jpeg" alt="Imagen 7">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(7)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.52 PM (1).jpeg" alt="Imagen 8">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(8)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.52 PM (2).jpeg" alt="Imagen 9">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(9)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.52 PM.jpeg" alt="Imagen 10">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(10)">
+                    <img src="WhatsApp Image 2026-04-19 at 6.42.56 PM.jpeg" alt="Imagen 11">
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">+</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(11)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.32.43 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(12)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.33.32 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(13)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.34.05 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(14)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.34.54 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(15)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.43.16 PM.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+                <div class="galeria-item" onclick="openModal(16)">
+                    <video muted>
+                        <source src="WhatsApp Video 2026-04-19 at 6.43.21 PM - copia.mp4" type="video/mp4">
+                    </video>
+                    <div class="galeria-overlay"><div class="galeria-overlay-icon">▶</div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pie">
+            <div class="firma">
+                 <img src="firma.jpeg" alt="Firma" class="firma-imagen">
+                <div class="firma-nombre">
+                    Bryan Iván Noé Ramírez Vivanco
+                </div>
+            </div>
+            <div class="logo">
+                <img src="ibm.png" alt="Logo">
+            </div>
+        </div>
+    </div>
+
+    <div id="mediaModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close">&times;</span>
+            <span class="modal-nav modal-prev">&#10094;</span>
+            <span class="modal-nav modal-next">&#10095;</span>
+            <div id="modalMedia"></div>
+        </div>
+    </div>
+</body>
+</html>
